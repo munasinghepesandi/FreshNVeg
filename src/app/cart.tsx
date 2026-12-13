@@ -101,7 +101,7 @@ export default function CartScreen() {
 
     setSubmitting(true);
     try {
-      const { order, fromBackend } = await placeOrder({
+      const { order, fromFirestore } = await placeOrder({
         customerName: customerName.trim(),
         phone: phone.trim(),
         address: address.trim(),
@@ -125,11 +125,16 @@ export default function CartScreen() {
       Alert.alert(
         "Order Confirmed!",
         `Order ${order.id} for Rs. ${order.total} has been placed${
-          fromBackend ? " and synced with backend." : " and saved locally."
+          fromFirestore ? " and synced with Firestore." : ""
         }`
       );
-    } catch {
-      Alert.alert("Order Error", "Could not place order. Please try again.");
+    } catch (error) {
+      Alert.alert(
+        "Order Error",
+        error instanceof Error
+          ? error.message
+          : "Could not place order. Please try again.",
+      );
     } finally {
       setSubmitting(false);
     }

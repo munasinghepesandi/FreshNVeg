@@ -55,7 +55,7 @@ export default function ManageScreen() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [backendConnected, setBackendConnected] = useState(false);
+  const [firestoreConnected, setFirestoreConnected] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const loadData = useCallback(async () => {
@@ -66,7 +66,7 @@ export default function ManageScreen() {
       ]);
       setVegetables(vegetableResult.data);
       setOrders(orderResult);
-      setBackendConnected(vegetableResult.fromBackend);
+      setFirestoreConnected(vegetableResult.fromFirestore);
       setErrorMessage(null);
     } catch (error) {
       setErrorMessage(
@@ -151,7 +151,7 @@ export default function ManageScreen() {
         : await createVegetable(payload);
       cancelEditing();
       await loadData();
-      setBackendConnected(result.fromBackend);
+      setFirestoreConnected(result.fromFirestore);
     } catch (error) {
       setErrorMessage(
         error instanceof Error ? error.message : "Could not save product.",
@@ -167,7 +167,7 @@ export default function ManageScreen() {
       const result = await deleteVegetable(id);
       setVegetables((current) => current.filter((item) => item.id !== id));
       setDeleteConfirmationId(null);
-      setBackendConnected(result.fromBackend);
+      setFirestoreConnected(result.fromFirestore);
     } catch (error) {
       setErrorMessage(
         error instanceof Error ? error.message : "Could not delete product.",
@@ -213,15 +213,15 @@ export default function ManageScreen() {
             </View>
             <View
               className={`rounded-full px-3 py-1 ${
-                backendConnected ? "bg-mint-100" : "bg-amber-100"
+                firestoreConnected ? "bg-mint-100" : "bg-amber-100"
               }`}
             >
               <Text
                 className={`text-xs font-bold ${
-                  backendConnected ? "text-fresh-success" : "text-amber-700"
+                  firestoreConnected ? "text-fresh-success" : "text-amber-700"
                 }`}
               >
-                {backendConnected ? "API connected" : "Local mode"}
+                {firestoreConnected ? "Firestore connected" : "Local cache"}
               </Text>
             </View>
           </View>

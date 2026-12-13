@@ -1,13 +1,17 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { CartItem, Order, Vegetable } from "../types/Vegetables";
-
-
-export const API_BASE_URL = process.env.EXPO_PUBLIC_API_URL || "http://localhost:5000/api";
+import {
+  createFirestoreOrder,
+  createFirestoreVegetable,
+  deleteFirestoreVegetable,
+  getFirestoreOrders,
+  getFirestoreVegetables,
+  updateFirestoreVegetable,
+} from "./firestoreService";
 
 const STORAGE_KEYS = {
   CART: "@frsh_veg_cart_v1",
   VEGETABLES: "@frsh_veg_catalog_v1",
-  ORDERS: "@frsh_veg_orders_v1",
 };
 
 export const INITIAL_VEGETABLES: Vegetable[] = [
@@ -73,20 +77,6 @@ export const INITIAL_VEGETABLES: Vegetable[] = [
   },
 ];
 
-async function fetchWithTimeout(url: string, options: RequestInit = {}, timeoutMs = 3500) {
-  const controller = new AbortController();
-  const id = setTimeout(() => controller.abort(), timeoutMs);
-  try {
-    const response = await fetch(url, { ...options, signal: controller.signal });
-    if (!response.ok) {
-      throw new Error(`HTTP ${response.status}`);
-    }
-    return await response.json();
-  } finally {
-    clearTimeout(id);
-  }
-}
-
 export async function getCartFromStorage(): Promise<CartItem[]> {
   try {
     const raw = await AsyncStorage.getItem(STORAGE_KEYS.CART);
@@ -113,134 +103,60 @@ async function saveLocalVegetables(items: Vegetable[]): Promise<void> {
   await AsyncStorage.setItem(STORAGE_KEYS.VEGETABLES, JSON.stringify(items));
 }
 
-async function getLocalOrders(): Promise<Order[]> {
-  const raw = await AsyncStorage.getItem(STORAGE_KEYS.ORDERS);
-  return raw ? JSON.parse(raw) : [];
-}
-
-async function saveLocalOrders(orders: Order[]): Promise<void> {
-  await AsyncStorage.setItem(STORAGE_KEYS.ORDERS, JSON.stringify(orders));
-}
-
 // READ vegetables
-export async function getVegetables(): Promise<{ data: Vegetable[]; fromBackend: boolean }> {
+export async function getVegetables(): Promise<{ data: Vegetable[]; fromFirestore: boolean }> {
   try {
-    const res = await fetchWithTimeout(`${API_BASE_URL}/vegetables`);
-    const list: Vegetable[] = Array.isArray(res) ? res : res.data || [];
+    const list = await getFirestoreVegetables();
     await saveLocalVegetables(list);
-    return { data: list, fromBackend: true };
+    return { data: list, fromFirestore: true };
   } catch {
     const local = await getLocalVegetables();
-    return { data: local, fromBackend: false };
+    return { data: local, fromFirestore: false };
   }
 }
 
 // CREATE vegetable
 export async function createVegetable(
   payload: Omit<Vegetable, "id">
-): Promise<{ data: Vegetable; fromBackend: boolean }> {
-  try {
-    const res = await fetchWithTimeout(`${API_BASE_URL}/vegetables`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-    });
-    const created: Vegetable = res.data || res;
-    const current = await getLocalVegetables();
-    await saveLocalVegetables([created, ...current]);
-    return { data: created, fromBackend: true };
-  } catch {
-    const created: Vegetable = { ...payload, id: `veg-${Date.now()}` };
-    const current = await getLocalVegetables();
-    const updated = [created, ...current];
-    await saveLocalVegetables(updated);
-    return { data: created, fromBackend: false };
-  }
+): Promise<{ data: Vegetable; fromFirestore: boolean }> {
+  const created = await createFirestoreVegetable(payload);
+  const current = await getLocalVegetables();
+  await saveLocalVegetables([created, ...current]);
+  return { data: created, fromFirestore: true };
 }
 
 // UPDATE vegetable
 export async function updateVegetable(
   id: string,
   payload: Partial<Omit<Vegetable, "id">>
-): Promise<{ data: Vegetable; fromBackend: boolean }> {
-  try {
-    const res = await fetchWithTimeout(`${API_BASE_URL}/vegetables/${id}`, {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-    });
-    const updatedItem: Vegetable = res.data || res;
-    const current = await getLocalVegetables();
-    await saveLocalVegetables(
-      current.map((item) => (item.id === id ? { ...item, ...updatedItem } : item))
-    );
-    return { data: updatedItem, fromBackend: true };
-  } catch {
-    const current = await getLocalVegetables();
-    let resultItem: Vegetable | null = null;
-    const next = current.map((item) => {
-      if (item.id === id) {
-        resultItem = { ...item, ...payload };
-        return resultItem;
-      }
-      return item;
-    });
-    await saveLocalVegetables(next);
-    if (!resultItem) throw new Error("Vegetable not found");
-    return { data: resultItem, fromBackend: false };
-  }
+): Promise<{ data: Vegetable; fromFirestore: boolean }> {
+  const updated = await updateFirestoreVegetable(id, payload);
+  const current = await getLocalVegetables();
+  await saveLocalVegetables(
+    current.map((item) => (item.id === id ? updated : item)),
+  );
+  return { data: updated, fromFirestore: true };
 }
 
 // DELETE vegetable
-export async function deleteVegetable(id: string): Promise<{ fromBackend: boolean }> {
-  try {
-    await fetchWithTimeout(`${API_BASE_URL}/vegetables/${id}`, {
-      method: "DELETE",
-    });
-    const current = await getLocalVegetables();
-    await saveLocalVegetables(current.filter((item) => item.id !== id));
-    return { fromBackend: true };
-  } catch {
-    const current = await getLocalVegetables();
-    await saveLocalVegetables(current.filter((item) => item.id !== id));
-    return { fromBackend: false };
-  }
+export async function deleteVegetable(
+  id: string,
+): Promise<{ fromFirestore: boolean }> {
+  await deleteFirestoreVegetable(id);
+  const current = await getLocalVegetables();
+  await saveLocalVegetables(current.filter((item) => item.id !== id));
+  return { fromFirestore: true };
 }
 
 // READ orders
 export async function getOrders(): Promise<Order[]> {
-  try {
-    const res = await fetchWithTimeout(`${API_BASE_URL}/orders`);
-    const list: Order[] = Array.isArray(res) ? res : res.data || [];
-    await saveLocalOrders(list);
-    return list;
-  } catch {
-    return getLocalOrders();
-  }
+  return getFirestoreOrders();
 }
 
 // CREATE order
 export async function placeOrder(
   orderPayload: Omit<Order, "id" | "createdAt">
-): Promise<{ order: Order; fromBackend: boolean }> {
-  try {
-    const res = await fetchWithTimeout(`${API_BASE_URL}/orders`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(orderPayload),
-    });
-    const created: Order = res.data || res;
-    const existing = await getLocalOrders();
-    await saveLocalOrders([created, ...existing]);
-    return { order: created, fromBackend: true };
-  } catch {
-    const created: Order = {
-      ...orderPayload,
-      id: `ORD-${Date.now().toString().slice(-6)}`,
-      createdAt: new Date().toLocaleString(),
-    };
-    const existing = await getLocalOrders();
-    await saveLocalOrders([created, ...existing]);
-    return { order: created, fromBackend: false };
-  }
+): Promise<{ order: Order; fromFirestore: boolean }> {
+  const order = await createFirestoreOrder(orderPayload);
+  return { order, fromFirestore: true };
 }

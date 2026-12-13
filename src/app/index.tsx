@@ -38,7 +38,6 @@ export default function HomeScreen() {
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
-  const [setBackendConnected] = useState(false);
 
   const loadData = async () => {
     try {
