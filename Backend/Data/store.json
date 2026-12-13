@@ -1,0 +1,292 @@
+{
+  "vegetables": [
+    {
+      "id": "veg-1797117423556",
+      "name": "Garlic",
+      "category": "Root Veg",
+      "price": 600,
+      "unit": "1kg",
+      "stock": 100,
+      "image": "https://healthjade.com/wp-content/uploads/2017/02/Garlic.jpg",
+      "description": "Fresh Garlic"
+    },
+    {
+      "id": "veg-1797088915760",
+      "name": "Ginger",
+      "category": "Root Veg",
+      "price": 850,
+      "unit": "1kg",
+      "stock": 10,
+      "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTLEquMr6ADFVk0xC6PwAh7uAqq9hmLLSuhQFM6iGIBGp2dzufaIr9xIbs&s=10",
+      "description": "Fresh quality vegetables from Fresh&Veg."
+    },
+    {
+      "id": "veg-1797088847678",
+      "name": "Lime",
+      "category": "Cooking Essentials",
+      "price": 580,
+      "unit": "1kg",
+      "stock": 10,
+      "image": "https://www.ceylone.lk/wp-content/uploads/2022/07/e50302ac-610d-4bc4-91cb-3b26fde13c96.webp",
+      "description": "Fresh quality vegetables from Fresh&Veg."
+    },
+    {
+      "id": "veg-1797088695268",
+      "name": "Curry Cilli (Malu Miris)",
+      "category": "Veg",
+      "price": 250,
+      "unit": "1kg",
+      "stock": 10,
+      "image": "https://srilankanroots.com/wp-content/uploads/30-1.jpg",
+      "description": "Fresh chilies from Nuwara Eliya."
+    },
+    {
+      "id": "veg-1797088572192",
+      "name": "Radish (Raabu)",
+      "category": "Root Veg",
+      "price": 400,
+      "unit": "1kg",
+      "stock": 10,
+      "image": "https://objectstorage.ap-mumbai-1.oraclecloud.com/n/softlogicbicloud/b/cdn/o/products/600-600/310124--01--1555692320.jpeg",
+      "description": "Fresh roots from Nuwara Eliya private estates."
+    },
+    {
+      "id": "veg-1797088470621",
+      "name": "Salad Cucumber",
+      "category": "Veg",
+      "price": 400,
+      "unit": "1kg",
+      "stock": 10,
+      "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ1EdObhaxA00H8keZdwPgJZK4ENMjwY9YIw4oCLVEG8hzm0yV-GCsvxp5A&s=10",
+      "description": "Fresh cucumbers from Nuwara Eliya private estates."
+    },
+    {
+      "id": "veg-1797088317439",
+      "name": "Niwithi",
+      "category": "Leafy Greens",
+      "price": 100,
+      "unit": "1kg",
+      "stock": 10,
+      "image": "https://ceylonfreshholdings.com/wp-content/uploads/2023/07/New-Project153.jpg",
+      "description": "Fresh organic leaves from Badulla"
+    },
+    {
+      "id": "veg-1797088195603",
+      "name": "Beetroot",
+      "category": "Root Veg",
+      "price": 230,
+      "unit": "1kg",
+      "stock": 10,
+      "image": "https://static.wixstatic.com/media/436a7b_2e6492e32e6c4f1c9a3ec9bae68f6972~mv2.jpg/v1/fill/w_568,h_446,al_c,lg_1,q_80,enc_avif,quality_auto/436a7b_2e6492e32e6c4f1c9a3ec9bae68f6972~mv2.jpg",
+      "description": "Fresh beetroots from Nuwara Eliya private estates"
+    },
+    {
+      "id": "veg-1797087972842",
+      "name": "Lanka Potatoes",
+      "category": "Root Veg",
+      "price": 550,
+      "unit": "1kg",
+      "stock": 50,
+      "image": "https://spar2u.lk/cdn/shop/files/1353Potatoes.jpg?v=1748383419",
+      "description": "Fresh vegetables from Nuwara Eliya private estates"
+    },
+    {
+      "id": "veg-1797087745898",
+      "name": "Pumpking",
+      "category": "Veg",
+      "price": 240,
+      "unit": "1kg",
+      "stock": 20,
+      "image": "https://www.oneshagri.lk/wp-content/uploads/2025/07/Pumpkin-Rama-405x330.jpg",
+      "description": "Fresh quality vegetables from Fresh&Veg."
+    },
+    {
+      "id": "veg-1",
+      "name": "Fresh Carrot",
+      "category": "Root Veg",
+      "price": 420,
+      "unit": "1kg",
+      "stock": 25,
+      "image": "https://images.unsplash.com/photo-1598170845058-32b9d6a5da37?auto=format&fit=crop&w=600&q=80",
+      "description": "Crisp, sweet farm-fresh carrots harvested daily for salads, soups, and stir-fries."
+    },
+    {
+      "id": "veg-2",
+      "name": "Gotukola Bundle",
+      "category": "Leafy Greens",
+      "price": 120,
+      "unit": "bunch",
+      "stock": 40,
+      "image": "https://bf1af2.akinoncloudcdn.com/products/2025/11/06/623852/d34108ea-e44b-4865-8420-50e40f71e125_size1920x1920.jpg",
+      "description": "Tender green Gotukola leaves packed with nutrients, ideal for sambol and porridges."
+    },
+    {
+      "id": "veg-3",
+      "name": "Vine Tomatoes",
+      "category": "Cooking Essentials",
+      "price": 360,
+      "unit": "500g",
+      "stock": 30,
+      "image": "https://images.unsplash.com/photo-1592924357228-91a4daadcfea?auto=format&fit=crop&w=600&q=80",
+      "description": "Juicy, ripe red tomatoes picked fresh for curries, sauces, and everyday cooking."
+    },
+    {
+      "id": "veg-4",
+      "name": "Green Beans",
+      "category": "Pods & Beans",
+      "price": 290,
+      "unit": "500g",
+      "stock": 20,
+      "image": "https://images.unsplash.com/photo-1567375698348-5d9d5ae99de0?auto=format&fit=crop&w=600&q=80",
+      "description": "Snappy, tender green beans that stay vibrant and crunchy after cooking."
+    }
+  ],
+  "orders": [
+    {
+      "id": "ORD-302513",
+      "customerName": "Pesandi Munasinghe",
+      "phone": "0728659884",
+      "address": "Kalutara",
+      "items": [
+        {
+          "vegetableId": "veg-1797088915760",
+          "name": "Ginger",
+          "price": 850,
+          "unit": "1kg",
+          "quantity": 1
+        },
+        {
+          "vegetableId": "veg-1797088847678",
+          "name": "Lime",
+          "price": 580,
+          "unit": "1kg",
+          "quantity": 1
+        },
+        {
+          "vegetableId": "veg-1797088470621",
+          "name": "Salad Cucumber",
+          "price": 400,
+          "unit": "1kg",
+          "quantity": 1
+        },
+        {
+          "vegetableId": "veg-1797088195603",
+          "name": "Beetroot",
+          "price": 230,
+          "unit": "1kg",
+          "quantity": 1
+        },
+        {
+          "vegetableId": "veg-1797087745898",
+          "name": "Pumpking",
+          "price": 240,
+          "unit": "1kg",
+          "quantity": 1
+        },
+        {
+          "vegetableId": "veg-1",
+          "name": "Fresh Carrot",
+          "price": 420,
+          "unit": "1kg",
+          "quantity": 1
+        }
+      ],
+      "subtotal": 2720,
+      "deliveryFee": 250,
+      "total": 2970,
+      "createdAt": "2026-12-12T23:15:02.513Z"
+    },
+    {
+      "id": "ORD-712423",
+      "customerName": "Pesandi Munasinghe",
+      "phone": "0728046887",
+      "address": "Kalutara",
+      "items": [
+        {
+          "vegetableId": "veg-1797114456329",
+          "name": "Garlic",
+          "price": 600,
+          "unit": "1kg",
+          "quantity": 1
+        },
+        {
+          "vegetableId": "veg-1797088847678",
+          "name": "Lime",
+          "price": 580,
+          "unit": "1kg",
+          "quantity": 1
+        },
+        {
+          "vegetableId": "veg-1797088470621",
+          "name": "Salad Cucumber",
+          "price": 400,
+          "unit": "1kg",
+          "quantity": 1
+        },
+        {
+          "vegetableId": "veg-1797088317439",
+          "name": "Niwithi",
+          "price": 100,
+          "unit": "1kg",
+          "quantity": 1
+        }
+      ],
+      "subtotal": 1680,
+      "deliveryFee": 250,
+      "total": 1930,
+      "createdAt": "2026-12-12T23:05:12.424Z"
+    },
+    {
+      "id": "ORD-335760",
+      "customerName": "Pesandi",
+      "phone": "0728045893",
+      "address": "Kalutara",
+      "items": [
+        {
+          "vegetableId": "veg-1797088572192",
+          "name": "Radish (Raabu)",
+          "price": 400,
+          "unit": "1kg",
+          "quantity": 1
+        },
+        {
+          "vegetableId": "veg-1797088470621",
+          "name": "Salad Cucumber",
+          "price": 400,
+          "unit": "1kg",
+          "quantity": 1
+        },
+        {
+          "vegetableId": "veg-1797088195603",
+          "name": "Beetroot",
+          "price": 230,
+          "unit": "1kg",
+          "quantity": 1
+        }
+      ],
+      "subtotal": 1030,
+      "deliveryFee": 250,
+      "total": 1280,
+      "createdAt": "2026-12-12T22:25:35.762Z"
+    },
+    {
+      "id": "ORD-306441",
+      "customerName": "Dew Silva",
+      "phone": "07280764412",
+      "address": "245, waskaduwa",
+      "items": [
+        {
+          "vegetableId": "veg-3",
+          "name": "Vine Tomatoes",
+          "price": 360,
+          "unit": "500g",
+          "quantity": 1
+        }
+      ],
+      "subtotal": 360,
+      "deliveryFee": 250,
+      "total": 610,
+      "createdAt": "2026-12-12T21:35:06.445Z"
+    }
+  ]
+}
