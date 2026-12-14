@@ -14,6 +14,12 @@ import { Order, Vegetable } from "../types/Vegetables";
 
 const VEGETABLES_COLLECTION = "vegetables";
 const ORDERS_COLLECTION = "orders";
+const ADMINS_COLLECTION = "admins";
+
+export async function hasAdminAccess(uid: string): Promise<boolean> {
+  const snapshot = await getDoc(doc(db, ADMINS_COLLECTION, uid));
+  return snapshot.exists() && snapshot.data().role === "admin";
+}
 
 export async function getFirestoreVegetables(): Promise<Vegetable[]> {
   const snapshot = await getDocs(collection(db, VEGETABLES_COLLECTION));

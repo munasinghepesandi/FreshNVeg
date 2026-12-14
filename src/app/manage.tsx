@@ -1,6 +1,12 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useFocusEffect } from "expo-router";
-import { useCallback, useState } from "react";
+import {
+  onAuthStateChanged,
+  signInWithEmailAndPassword,
+  signOut,
+  type User,
+} from "firebase/auth";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Image,
@@ -19,6 +25,8 @@ import {
   getVegetables,
   updateVegetable,
 } from "../services/api";
+import { auth } from "../services/firebase";
+import { hasAdminAccess } from "../services/firestoreService";
 import { Order, Vegetable } from "../types/Vegetables";
 
 type VegetableForm = {
@@ -45,6 +53,11 @@ const DEFAULT_IMAGE =
   "https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=600&q=80";
 
 export default function ManageScreen() {
+  const [adminUser, setAdminUser] = useState<User | null>(null);
+  const [authLoading, setAuthLoading] = useState(true);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [signingIn, setSigningIn] = useState(false);
   const [vegetables, setVegetables] = useState<Vegetable[]>([]);
   const [orders, setOrders] = useState<Order[]>([]);
   const [form, setForm] = useState<VegetableForm>(EMPTY_FORM);
@@ -57,6 +70,102 @@ export default function ManageScreen() {
   const [saving, setSaving] = useState(false);
   const [firestoreConnected, setFirestoreConnected] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const authCheckSequence = useRef(0);
+
+  useEffect(() => {
+    let mounted = true;
+    const unsubscribe = onAuthStateChanged(auth, (user) => {
+      const sequence = ++authCheckSequence.current;
+      if (!user) {
+        setAdminUser(null);
+        setVegetables([]);
+        setOrders([]);
+        setLoading(false);
+        setAuthLoading(false);
+        return;
+      }
+
+      setAuthLoading(true);
+      setLoading(true);
+      void hasAdminAccess(user.uid)
+        .then((isAdmin) => {
+          if (!mounted || sequence !== authCheckSequence.current) return;
+          if (!isAdmin) {
+            setAdminUser(null);
+            setErrorMessage(
+              "This account is not listed as an administrator in Firestore.",
+            );
+            void signOut(auth).catch((error: unknown) => {
+              setErrorMessage(
+                error instanceof Error
+                  ? error.message
+                  : "Could not sign out this account.",
+              );
+            });
+            return;
+          }
+          setAdminUser(user);
+          setErrorMessage(null);
+        })
+        .catch((error: unknown) => {
+          if (!mounted || sequence !== authCheckSequence.current) return;
+          setAdminUser(null);
+          setErrorMessage(
+            error instanceof Error
+              ? error.message
+              : "Could not verify administrator access.",
+          );
+          void signOut(auth).catch((signOutError: unknown) => {
+            setErrorMessage(
+              signOutError instanceof Error
+                ? signOutError.message
+                : "Could not sign out this account.",
+            );
+          });
+        })
+        .finally(() => {
+          if (mounted && sequence === authCheckSequence.current) {
+            setAuthLoading(false);
+          }
+        });
+    });
+
+    return () => {
+      mounted = false;
+      authCheckSequence.current += 1;
+      unsubscribe();
+    };
+  }, []);
+
+  const handleSignIn = async () => {
+    if (!email.trim() || !password) {
+      setErrorMessage("Enter your admin email and password.");
+      return;
+    }
+
+    setSigningIn(true);
+    setErrorMessage(null);
+    try {
+      await signInWithEmailAndPassword(auth, email.trim(), password);
+    } catch (error) {
+      setErrorMessage(
+        error instanceof Error ? error.message : "Could not sign in.",
+      );
+    } finally {
+      setSigningIn(false);
+    }
+  };
+
+  const handleSignOut = async () => {
+    try {
+      await signOut(auth);
+      setErrorMessage(null);
+    } catch (error) {
+      setErrorMessage(
+        error instanceof Error ? error.message : "Could not sign out.",
+      );
+    }
+  };
 
   const loadData = useCallback(async () => {
     try {
@@ -80,8 +189,10 @@ export default function ManageScreen() {
 
   useFocusEffect(
     useCallback(() => {
-      void loadData();
-    }, [loadData]),
+      if (!authLoading && adminUser) {
+        void loadData();
+      }
+    }, [adminUser, authLoading, loadData]),
   );
 
   const updateField = (field: keyof VegetableForm, value: string) => {
@@ -177,11 +288,84 @@ export default function ManageScreen() {
     }
   };
 
-  if (loading) {
+  if (authLoading || (adminUser && loading)) {
     return (
       <SafeAreaView className="flex-1 items-center justify-center bg-surface-bg">
         <ActivityIndicator size="large" color="#16A34A" />
-        <Text className="mt-2 text-sm text-ink-muted">Loading store data...</Text>
+        <Text className="mt-2 text-sm text-ink-muted">
+          {authLoading ? "Checking admin access..." : "Loading store data..."}
+        </Text>
+      </SafeAreaView>
+    );
+  }
+
+  if (!adminUser) {
+    return (
+      <SafeAreaView className="flex-1 bg-surface-bg">
+        <ScrollView
+          contentContainerStyle={{
+            flexGrow: 1,
+            justifyContent: "center",
+            padding: 20,
+          }}
+          keyboardShouldPersistTaps="handled"
+        >
+          <View className="w-full max-w-md self-center rounded-3xl border border-surface-border bg-surface-white p-5">
+            <View className="mb-4 h-12 w-12 items-center justify-center rounded-2xl bg-mint-100">
+              <Ionicons name="lock-closed" size={22} color="#15803D" />
+            </View>
+            <Text className="text-2xl font-extrabold text-primary-deep">
+              Admin sign in
+            </Text>
+            <Text className="mb-5 mt-1 text-sm text-ink-muted">
+              Sign in with an administrator account to manage products and view
+              orders.
+            </Text>
+
+            {errorMessage && (
+              <Text className="mb-4 rounded-xl bg-red-50 px-3 py-2 text-sm text-fresh-danger">
+                {errorMessage}
+              </Text>
+            )}
+
+            <Text className="mb-1 text-xs font-semibold text-ink-muted">
+              Email
+            </Text>
+            <TextInput
+              value={email}
+              onChangeText={setEmail}
+              placeholder="admin@example.com"
+              autoCapitalize="none"
+              autoComplete="email"
+              keyboardType="email-address"
+              className="mb-3 rounded-xl border border-surface-border bg-surface-subtle px-3.5 py-3 text-sm text-ink"
+            />
+            <Text className="mb-1 text-xs font-semibold text-ink-muted">
+              Password
+            </Text>
+            <TextInput
+              value={password}
+              onChangeText={setPassword}
+              placeholder="Enter your password"
+              secureTextEntry
+              autoComplete="current-password"
+              onSubmitEditing={() => void handleSignIn()}
+              className="mb-4 rounded-xl border border-surface-border bg-surface-subtle px-3.5 py-3 text-sm text-ink"
+            />
+            <TouchableOpacity
+              onPress={() => void handleSignIn()}
+              disabled={signingIn}
+              className="flex-row items-center justify-center rounded-xl bg-primary px-4 py-3"
+            >
+              <Text className="text-sm font-bold text-white">
+                {signingIn ? "Signing in..." : "Sign in"}
+              </Text>
+            </TouchableOpacity>
+            <Text className="mt-3 text-center text-xs text-ink-muted">
+              Admin accounts are created in Firebase Console.
+            </Text>
+          </View>
+        </ScrollView>
       </SafeAreaView>
     );
   }
@@ -211,18 +395,30 @@ export default function ManageScreen() {
                 Manage fresh produce and customer orders.
               </Text>
             </View>
-            <View
-              className={`rounded-full px-3 py-1 ${
-                firestoreConnected ? "bg-mint-100" : "bg-amber-100"
-              }`}
-            >
-              <Text
-                className={`text-xs font-bold ${
-                  firestoreConnected ? "text-fresh-success" : "text-amber-700"
+            <View className="items-end">
+              <View
+                className={`rounded-full px-3 py-1 ${
+                  firestoreConnected ? "bg-mint-100" : "bg-amber-100"
                 }`}
               >
-                {firestoreConnected ? "Firestore connected" : "Local cache"}
-              </Text>
+                <Text
+                  className={`text-xs font-bold ${
+                    firestoreConnected
+                      ? "text-fresh-success"
+                      : "text-amber-700"
+                  }`}
+                >
+                  {firestoreConnected ? "Firestore connected" : "Local cache"}
+                </Text>
+              </View>
+              <TouchableOpacity
+                onPress={() => void handleSignOut()}
+                className="mt-2 rounded-lg px-2 py-1"
+              >
+                <Text className="text-xs font-bold text-primary-deep">
+                  Sign out
+                </Text>
+              </TouchableOpacity>
             </View>
           </View>
 
